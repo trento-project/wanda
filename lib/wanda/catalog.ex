@@ -47,6 +47,23 @@ defmodule Wanda.Catalog do
   end
 
   @doc """
+  Returns the version of the checks catalog, read from the `VERSION` file
+  in the first configured catalog path, or `nil` when it is not available.
+  """
+  @spec checks_version() :: String.t() | nil
+  def checks_version do
+    version_file =
+      get_catalog_paths()
+      |> List.first()
+      |> Path.join("VERSION")
+
+    case File.read(version_file) do
+      {:ok, content} -> String.trim(content)
+      {:error, _} -> nil
+    end
+  end
+
+  @doc """
   Get a check from the catalog.
   """
   @spec get_check(String.t()) :: {:ok, Check.t()} | {:error, any}

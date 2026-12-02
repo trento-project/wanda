@@ -5,6 +5,7 @@ defmodule WandaWeb.InfoController do
   use WandaWeb, :controller
   use OpenApiSpex.ControllerSpecs
 
+  alias Wanda.Catalog
   alias WandaWeb.Schemas.V1.Info
 
   operation :info,
@@ -21,7 +22,7 @@ defmodule WandaWeb.InfoController do
 
   def info(conn, _) do
     version = to_string(Application.spec(:wanda, :vsn))
-    checks_version = read_checks_version()
+    checks_version = Catalog.checks_version()
 
     conn
     |> put_status(200)
@@ -30,16 +31,5 @@ defmodule WandaWeb.InfoController do
       version: version,
       checks_version: checks_version
     })
-  end
-
-  defp read_checks_version do
-    catalog_paths = Application.fetch_env!(:wanda, Wanda.Catalog)[:catalog_paths]
-    checks_path = List.first(catalog_paths)
-    version_file = Path.join(checks_path, "VERSION")
-
-    case File.read(version_file) do
-      {:ok, content} -> String.trim(content)
-      {:error, _} -> nil
-    end
   end
 end
