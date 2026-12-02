@@ -16,13 +16,11 @@ defmodule Wanda.Application do
         Wanda.Repo,
         # Start the Telemetry supervisor
         WandaWeb.Telemetry,
-        # Start the Endpoint (http/https)
-        WandaWeb.Endpoint,
-        # Start a worker by calling: Wanda.Worker.start_link(arg)
-        # {Wanda.Worker, arg}
         {DynamicSupervisor, strategy: :one_for_one, name: Wanda.Executions.Supervisor},
         {DynamicSupervisor, strategy: :one_for_one, name: Wanda.Operations.Supervisor}
-      ] ++ Application.get_env(:wanda, :children, [])
+      ] ++
+        endpoint_children() ++
+        Application.get_env(:wanda, :children, [])
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
@@ -34,7 +32,15 @@ defmodule Wanda.Application do
   # whenever the application is updated.
   @impl true
   def config_change(changed, _new, removed) do
-    WandaWeb.Endpoint.config_change(changed, removed)
+    if endpoint_enabled?(), do: WandaWeb.Endpoint.config_change(changed, removed)
     :ok
   end
+
+  # The endpoint can be disabled when wanda is embedded in another Phoenix
+  # application that mounts `WandaWeb.Router` in its own endpoint.
+  defp endpoint_children do
+    if endpoint_enabled?(), do: [WandaWeb.Endpoint], else: []
+  end
+
+  defp endpoint_enabled?, do: Application.get_env(:wanda, :endpoint_enabled, true)
 end
