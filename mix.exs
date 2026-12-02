@@ -134,7 +134,6 @@ defmodule Wanda.MixProject do
       {:telemetry_poller, "~> 1.0"},
       {:plug_cowboy, "~> 2.5"},
       {:open_api_spex, "~> 3.21"},
-      {:cors_plug, "~> 3.0"},
       {:ecto, "~> 3.14"},
       {:plug, "~> 1.19", override: true},
       {:bodyguard, "~> 2.4"},

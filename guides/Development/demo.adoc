@@ -19,7 +19,6 @@ following command to start Wanda in demo mode, instead of the usual
 $ DATABASE_URL=ecto://postgres:postgres@localhost:5434/wanda_dev \
   AMQP_URL=amqp://wanda:wanda@localhost:5674 \
   SECRET_KEY_BASE=Tbp26GilFTZOXafb7FNVqt4dFQdeb7FAJ++am7ItYx2sMzYaPSB9SwUczdJu6AhQ \
-  CORS_ORIGIN=http://localhost:4000 \
   PORT=4001 \
   MIX_ENV=demo \
   iex -S mix phx.server
@@ -31,8 +30,6 @@ $ DATABASE_URL=ecto://postgres:postgres@localhost:5434/wanda_dev \
 the Docker container.
 * AMQP_URL: The URL for RabbitMQ, used for message exchange.
 * SECRET_KEY_BASE: The secret key for Wanda.
-* CORS_ORIGIN: The origin URL from where API requests are allowed
-(pointing to web).
 * PORT: The port on which Wanda will run (4001 in this case).
 * MIX_ENV: The environment in which Wanda will run (set to "`demo`" for
 the demo environment).

@@ -69,9 +69,6 @@ config :wanda, WandaWeb.Endpoint,
   ],
   live_view: [signing_salt: "j6kcshS4"]
 
-config :cors_plug,
-  origin: [System.get_env("CORS_ORIGIN", "http://localhost:4000")]
-
 # Configures Elixir's Logger
 config :logger, :console,
   format: "$time $metadata[$level] $message\n",
@@ -84,7 +81,6 @@ config :phoenix, :json_library, Jason
 config :rustler_precompiled, :force_build, rhai_rustler: true
 
 config :wanda,
-  cors_enabled: true,
   token_authentication_enabled: true,
   operations_enabled: true,
   date_service: Wanda.Support.DateService,

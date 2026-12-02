@@ -44,9 +44,5 @@ defmodule WandaWeb.Endpoint do
   plug Plug.Head
   plug Plug.Session, @session_options
 
-  plug Unplug,
-    if: {Unplug.Predicates.AppConfigEquals, {:wanda, :cors_enabled, true}},
-    do: CORSPlug
-
   plug WandaWeb.Router
 end
