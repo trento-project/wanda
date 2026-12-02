@@ -37,11 +37,6 @@ config :wanda, Wanda.Messaging.Adapters.AMQP,
       connection: amqp_connection
     ],
     processor: Wanda.Messaging.Adapters.AMQP.Processor
-  ],
-  catalog: [
-    publisher: [
-      connection: amqp_connection
-    ]
   ]
 
 config :wanda,

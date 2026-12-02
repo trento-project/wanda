@@ -10,18 +10,14 @@ defmodule Wanda.ChecksCustomizations do
 
   alias Wanda.{
     Catalog,
-    Messaging,
     Repo
   }
 
   alias Wanda.Catalog.{
     Check,
     CheckCustomization,
-    Messaging.Publisher,
     Value
   }
-
-  alias Ecto.Multi
 
   require Logger
 
@@ -41,33 +37,32 @@ defmodule Wanda.ChecksCustomizations do
   @spec customize(
           check_id :: String.t(),
           group_id :: Ecto.UUID.t(),
-          [custom_value()],
-          opts :: Keyword.t()
+          [custom_value()]
         ) ::
           {:ok, CheckCustomization.t()}
           | {:error, :check_not_found | :check_not_customizable | :invalid_custom_values | any()}
-  def customize(check_id, group_id, custom_values, opts \\ []) do
+  def customize(check_id, group_id, custom_values) do
     with {:ok, %Check{} = check} <- load_check(check_id),
          {:ok, :customizable} <- determine_customizability(check),
          :ok <- validate_incoming_custom_values(custom_values, check) do
-      apply_custom_values(check, group_id, custom_values, opts)
+      apply_custom_values(check, group_id, custom_values)
     end
   end
 
-  @spec reset_customization(
-          check_id :: String.t(),
-          group_id :: Ecto.UUID.t(),
-          opts :: Keyword.t()
-        ) ::
+  @spec reset_customization(check_id :: String.t(), group_id :: Ecto.UUID.t()) ::
           :ok | {:error, :customization_not_found}
-  def reset_customization(check_id, group_id, opts \\ []) do
-    check_id
-    |> load_check
-    |> case do
-      {:ok, %Check{metadata: metadata}} -> metadata
-      {:error, _} -> %{}
+  def reset_customization(check_id, group_id) do
+    deletion_query =
+      from c in CheckCustomization,
+        where: c.group_id == ^group_id and c.check_id == ^check_id
+
+    case Repo.delete_all(deletion_query) do
+      {deleted_items, _} when deleted_items > 0 ->
+        :ok
+
+      _ ->
+        {:error, :customization_not_found}
     end
-    |> reset_check_customization(check_id, group_id, opts)
   end
 
   defp load_check(check_id) do
@@ -138,12 +133,7 @@ defmodule Wanda.ChecksCustomizations do
 
   defp match_value_type(_, _), do: false
 
-  defp apply_custom_values(
-         %Check{id: check_id, metadata: metadata},
-         group_id,
-         custom_values,
-         opts
-       ) do
+  defp apply_custom_values(%Check{id: check_id}, group_id, custom_values) do
     changeset =
       CheckCustomization.changeset(%CheckCustomization{}, %{
         check_id: check_id,
@@ -151,129 +141,16 @@ defmodule Wanda.ChecksCustomizations do
         custom_values: custom_values
       })
 
-    result =
-      Multi.new()
-      |> Multi.insert(:check_customization, changeset,
-        on_conflict: {:replace, [:custom_values]},
-        conflict_target: [:check_id, :group_id],
-        returning: true
-      )
-      |> Multi.run(:publish, fn _, %{check_customization: check_customization} ->
-        metadata
-        |> get_target_type
-        |> build_customization_applied_message(check_customization)
-        |> publish_message(opts)
-      end)
-      |> Repo.transaction()
-
-    case result do
-      {:ok, %{check_customization: check_customization}} ->
+    case Repo.insert(changeset,
+           on_conflict: {:replace, [:custom_values]},
+           conflict_target: [:check_id, :group_id],
+           returning: true
+         ) do
+      {:ok, check_customization} ->
         {:ok, check_customization}
 
-      {:error, :check_customization, %Ecto.Changeset{}, _} ->
+      {:error, %Ecto.Changeset{}} ->
         {:error, :invalid_custom_values}
-
-      {:error, :publish, reason, _} ->
-        Logger.error(
-          "Error while publishing check customization message. check: #{check_id}, group_id: #{group_id}, error: #{inspect(reason)}"
-        )
-
-        {:error, reason}
-
-      {:error, reason} = error ->
-        Logger.error(
-          "Error while applying custom values. check: #{check_id}, group_id: #{group_id}, error: #{inspect(reason)}"
-        )
-
-        error
     end
   end
-
-  defp reset_check_customization(metadata, check_id, group_id, opts) do
-    deletion_query =
-      from c in CheckCustomization,
-        where: c.group_id == ^group_id and c.check_id == ^check_id
-
-    Multi.new()
-    |> Multi.delete_all(:customization_deletion, deletion_query)
-    |> Multi.run(:publish, fn _, %{customization_deletion: {deleted_items, _}} ->
-      if deleted_items > 0 do
-        metadata
-        |> get_target_type
-        |> build_customization_reset_message(check_id, group_id)
-        |> publish_message(opts)
-      else
-        {:error, :customization_not_found}
-      end
-    end)
-    |> Repo.transaction()
-    |> case do
-      {:ok, _} ->
-        :ok
-
-      {:error, :publish, reason, _} ->
-        Logger.error(
-          "Error while publishing check customization reset message. check: #{check_id}, group_id: #{group_id}, error: #{inspect(reason)}"
-        )
-
-        {:error, reason}
-
-      {:error, reason} = error ->
-        Logger.error(
-          "Error while resetting custom values. check: #{check_id}, group_id: #{group_id}, error: #{inspect(reason)}"
-        )
-
-        error
-    end
-  end
-
-  defp get_target_type(metadata),
-    do: Map.get(metadata, "target_type", "unknown")
-
-  defp build_customization_applied_message(
-         target_type,
-         %CheckCustomization{
-           check_id: check_id,
-           group_id: group_id,
-           custom_values: custom_values
-         }
-       ) do
-    Messaging.Mapper.to_check_customization_applied(
-      check_id,
-      group_id,
-      target_type,
-      custom_values
-    )
-  end
-
-  defp build_customization_reset_message(
-         target_type,
-         check_id,
-         group_id
-       ) do
-    Messaging.Mapper.to_check_customization_reset(
-      check_id,
-      group_id,
-      target_type
-    )
-  end
-
-  defp publish_message(message, opts) do
-    case Messaging.publish(Publisher, "customizations", message,
-           additional_attributes: get_additional_attributes(opts)
-         ) do
-      :ok ->
-        {:ok, :published}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
-  defp get_additional_attributes(user_id: user_id),
-    do: %{
-      "user_id" => {:ce_integer, user_id}
-    }
-
-  defp get_additional_attributes(_), do: %{}
 end

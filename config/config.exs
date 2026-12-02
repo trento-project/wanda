@@ -10,8 +10,7 @@ config :wanda,
     Wanda.Executions.Messaging.Publisher,
     Wanda.Executions.Messaging.Consumer,
     Wanda.Operations.Messaging.Publisher,
-    Wanda.Operations.Messaging.Consumer,
-    Wanda.Catalog.Messaging.Publisher
+    Wanda.Operations.Messaging.Consumer
   ]
 
 config :wanda, :messaging, adapter: Wanda.Messaging.Adapters.AMQP
@@ -46,12 +45,6 @@ config :wanda, Wanda.Messaging.Adapters.AMQP,
       connection: amqp_connection
     ],
     processor: Wanda.Messaging.Adapters.AMQP.Processor
-  ],
-  catalog: [
-    publisher: [
-      exchange: "trento.catalog",
-      connection: amqp_connection
-    ]
   ]
 
 config :wanda, Wanda.Catalog, catalog_paths: ["priv/catalog"]
