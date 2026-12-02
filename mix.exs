@@ -111,10 +111,13 @@ defmodule Wanda.MixProject do
       {:ranch, "~> 2.4.0", override: true},
       {:gen_rmq, github: "trento-project/trnt_gen_rmq", ref: "v5.0.1"},
       {:yaml_elixir, "~> 2.9"},
-      {:trento_contracts,
-       github: "trento-project/contracts",
-       sparse: "elixir",
-       ref: "6c64b180d0c1e4c97655a5043d714e5661c7fafc"},
+      # TODO: PoC wanda embedding, use the merged contracts instead of the local ones.
+      # Uncomment the git dependency, set the new ref and remove the path one.
+      {:trento_contracts, path: "../contracts/elixir"},
+      # {:trento_contracts,
+      #  github: "trento-project/contracts",
+      #  sparse: "elixir",
+      #  ref: "6c64b180d0c1e4c97655a5043d714e5661c7fafc"},
       {:unplug, "~> 1.1.0"},
       # test deps
       {:ex_doc, "~> 0.29", only: [:dev, :test], runtime: false},
