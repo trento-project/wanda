@@ -19,6 +19,9 @@ Mox.defmock(Wanda.Support.DateService.Mock, for: Wanda.Support.DateService)
 Mox.defmock(WandaWeb.Auth.Client.AuthClientMock, for: WandaWeb.Auth.Client.AuthClient)
 Application.put_env(:wanda, :auth_client, WandaWeb.Auth.Client.AuthClientMock)
 
+Mox.defmock(Wanda.Support.HttpClient.Mock, for: Wanda.Support.HttpClient)
+Application.put_env(:wanda, :http_client, Wanda.Support.HttpClient.Mock)
+
 ExUnit.start(capture_log: true)
 Faker.start()
 
