@@ -134,7 +134,7 @@ defmodule Wanda.MixProject do
       {:ecto, "~> 3.14"},
       {:plug, "~> 1.19", override: true},
       {:bodyguard, "~> 2.4"},
-      {:httpoison, "== 2.3.0"}
+      {:httpoison, "== 3.0.1"}
     ]
   end
 
