@@ -22,7 +22,7 @@ defmodule WandaWeb.Auth.Client.HttpClient do
   end
 
   defp make_introspect_request(token) do
-    HTTPoison.post(
+    http_client().post(
       "#{auth_server_url()}/api/session/token/introspect",
       Jason.encode!(%{"token" => token}),
       [{"Content-type", "application/json"}]
@@ -49,6 +49,9 @@ defmodule WandaWeb.Auth.Client.HttpClient do
         {:error, :cannot_decode_introspect_response}
     end
   end
+
+  defp http_client,
+    do: Application.get_env(:wanda, :http_client, Wanda.Support.HttpClient)
 
   defp auth_server_url do
     Application.fetch_env!(:wanda, :auth_server)[:url]

@@ -3,55 +3,58 @@
 
 defmodule WandaWeb.Auth.Client.HTTPClientTest do
   use ExUnit.Case, async: true
-  use ExVCR.Mock, adapter: ExVCR.Adapter.Hackney
 
+  import Mox
+
+  alias Wanda.Support.HttpClient.Mock, as: HttpClientMock
   alias WandaWeb.Auth.Client.HttpClient, as: AuthHttpClient
 
   @introspection_url "http://localhost:4000/api/session/token/introspect"
 
-  @default_opts [url: @introspection_url, method: "post"]
-
-  setup_all do
-    HTTPoison.start()
-    :ok
-  end
+  setup :verify_on_exit!
 
   describe "token introspection" do
     test "returns error on non successful responses" do
       for status_code <- [400, 401, 403, 404, 500] do
-        use_cassette :stub, stub_request(status_code: status_code) do
-          assert {:error, :unable_to_get_introspect_response} =
-                   AuthHttpClient.introspect_token("token")
-        end
+        expect(HttpClientMock, :post, fn _, _, _ -> ok_response(status_code, "") end)
+
+        assert {:error, :unable_to_get_introspect_response} =
+                 AuthHttpClient.introspect_token("token")
       end
+    end
+
+    test "returns error on request failure" do
+      expect(HttpClientMock, :post, fn _, _, _ ->
+        {:error, %HTTPoison.Error{reason: :econnrefused}}
+      end)
+
+      assert {:error, :unable_to_get_introspect_response} =
+               AuthHttpClient.introspect_token("token")
     end
 
     test "returns error the decoding failure" do
-      use_cassette :stub, stub_request(body: "invalid_json") do
-        assert {:error, :cannot_decode_introspect_response} =
-                 AuthHttpClient.introspect_token("token")
-      end
+      expect(HttpClientMock, :post, fn _, _, _ -> ok_response(200, "invalid_json") end)
 
-      use_cassette :stub, stub_request(body: "{\"active\": false}") do
-        assert {:ok, %{active: false}} = AuthHttpClient.introspect_token("token")
-      end
+      assert {:error, :cannot_decode_introspect_response} =
+               AuthHttpClient.introspect_token("token")
     end
 
     test "returns the token introspection result" do
-      use_cassette :stub,
-                   stub_request(
-                     body:
-                       "{\"active\": true, \"sub\": 1, \"abilities\": [{\"name\": \"foo\", \"resource\": \"bar\"}]}"
-                   ) do
-        assert {:ok, %{active: true, sub: 1, abilities: [%{name: "foo", resource: "bar"}]}} ==
-                 AuthHttpClient.introspect_token("token")
-      end
+      expect(HttpClientMock, :post, fn @introspection_url, body, headers ->
+        assert %{"token" => "token"} == Jason.decode!(body)
+        assert [{"Content-type", "application/json"}] == headers
 
-      use_cassette :stub, stub_request(body: "{\"active\": false}") do
-        assert {:ok, %{active: false}} = AuthHttpClient.introspect_token("token")
-      end
+        ok_response(
+          200,
+          "{\"active\": true, \"sub\": 1, \"abilities\": [{\"name\": \"foo\", \"resource\": \"bar\"}]}"
+        )
+      end)
+
+      assert {:ok, %{active: true, sub: 1, abilities: [%{name: "foo", resource: "bar"}]}} ==
+               AuthHttpClient.introspect_token("token")
     end
   end
 
-  defp stub_request(opts), do: @default_opts ++ opts
+  defp ok_response(status_code, body),
+    do: {:ok, %HTTPoison.Response{status_code: status_code, body: body}}
 end
