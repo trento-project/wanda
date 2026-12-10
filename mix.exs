@@ -28,11 +28,7 @@ defmodule Wanda.MixProject do
     [
       preferred_envs: [
         coveralls: :test,
-        "coveralls.github": :test,
-        vcr: :test,
-        "vcr.delete": :test,
-        "vcr.check": :test,
-        "vcr.show": :test
+        "coveralls.github": :test
       ]
     ]
   end
@@ -138,8 +134,7 @@ defmodule Wanda.MixProject do
       {:ecto, "~> 3.14"},
       {:plug, "~> 1.19", override: true},
       {:bodyguard, "~> 2.4"},
-      {:httpoison, "== 2.3.0"},
-      {:exvcr, "~> 0.11", only: :test}
+      {:httpoison, "== 3.0.1"}
     ]
   end
 
