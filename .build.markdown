@@ -79,6 +79,7 @@ Wanda.Support.CatalogCase.md
 Wanda.Support.DateService.md
 Wanda.Support.Ecto.Json.md
 Wanda.Support.Enum.md
+Wanda.Support.HttpClient.md
 Wanda.Users.User.md
 WandaWeb.Auth.AuthPlug.md
 WandaWeb.Auth.Client.AuthClient.md
