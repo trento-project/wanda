@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.2.1](https://github.com/trento-project/wanda/tree/1.4.0/compare/2.2.0...2.2.1) - 2026-12-11
+
+### What's Changed
+
+#### Dependencies
+
+* Bump httpoison 3.0.1 and hackney to 4.12.5 (CVE-2026-112880, CVE-2026-113440,  CVE-2026-115693, CVE-2026-115700, CVE-2026-97200, bsc#1287850) (#824) @trentobot, @arbulu89, @claude
+
+**Full Changelog**: https://github.com/trento-project/wanda/compare/2.2.0...2.2.1
+
 ## [2.2.0](https://github.com/trento-project/wanda/tree/1.4.0/compare/2.1.1...2.2.0) - 2026-10-20
 
 ### What's Changed
@@ -60,10 +70,8 @@
 * Bump endorama/asdf-parse-tool-versions from 1.5.1 to 1.6.0 (#727) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump actions/checkout from 6.0.2 to 6.0.3 (#726) [@dependabot[bot]](https://github.com/apps/dependabot)
 * Bump peaceiris/actions-gh-pages from 4.0.0 to 4.1.0 (#719) [@dependabot[bot]](https://github.com/apps/dependabot)
-
 </details>
 **Full Changelog**: https://github.com/trento-project/wanda/compare/2.1.0...2.2.0
-
 ## [2.1.1](https://github.com/trento-project/wanda/tree/1.4.0/compare/2.1.0...2.1.1) - 2026-09-10
 
 ### What's Changed
@@ -100,7 +108,6 @@
 </details>
 **Full Changelog**: https://github.com/trento-project/wanda/compare/2.1.0...2.1.1
 ## [2.1.0](https://github.com/trento-project/wanda/tree/1.4.0/compare/2.0.0...2.1.0) - 2026-05-19
-
 ### What's Changed
 
 * Release trigger for 2.1.0 (#715) @skrech
@@ -158,7 +165,6 @@
 **Full Changelog**: https://github.com/trento-project/wanda/compare/2.0.0...2.1.0
 ## [2.0.0](https://github.com/trento-project/wanda/tree/1.4.0/compare/1.5.0...2.0.0) - 2025-11-27
 ### What's Changed
-
 * Release version 2.0.0 (#667) @nelsonkopliku
 * Remove unneeded references to jwt libraries and environment variables (#662) @nelsonkopliku
 * [TRNT-3845] Add missing examples in API spec (#657) @antgamdia
@@ -240,7 +246,6 @@
 * Add hexadecimal value hint to id section (#542) @arbulu89
 * Fix docs description in Evaluation Scope (#539) @EMaksy
 * Update specification.md (#538) @EMaksy
-
 #### Features
 
 * Add CODEOWNERS (#612) @nelsonkopliku
@@ -319,7 +324,6 @@
 - Add pr template [#473](https://github.com/trento-project/wanda/pull/473) ([EMaksy](https://github.com/EMaksy))
 - Updated metadata of cluster_type with hana_scale_out for existing checks [#469](https://github.com/trento-project/wanda/pull/469) ([ksanjeet](https://github.com/ksanjeet))
 - Update Checks schema [#435](https://github.com/trento-project/wanda/pull/435) ([jamie-suse](https://github.com/jamie-suse))
-
 **Merged pull requests:**
 
 - Bump credo from 1.7.8 to 1.7.10 [#527](https://github.com/trento-project/wanda/pull/527) ([dependabot[bot]](https://github.com/apps/dependabot))
